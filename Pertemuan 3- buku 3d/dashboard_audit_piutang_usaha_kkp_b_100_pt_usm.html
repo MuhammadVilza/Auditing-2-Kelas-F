@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center Audit Piutang Usaha - KKP B.100 (PT USM)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#151f32', 900: '#0b1120' },
+                        accent: { amber: '#f59e0b', green: '#10b981', red: '#ef4444', blue: '#3b82f6' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; }
+        
+        /* Custom Input Range */
+        input[type="range"] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: #3b82f6; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: #334155; border-radius: 2px;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #0b1120; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+        /* SVG Animations */
+        .plunger { transition: transform 0.4s cubic-bezier(0.4, 2, 0.5, 1); }
+        .led-indicator { transition: fill 0.3s; }
+        .gauge-needle { transform-origin: 70px 70px; transition: transform 0.6s cubic-bezier(0.4, 2, 0.5, 1); }
+        .piston-block { transition: all 0.5s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-6 lg:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- HEADER -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-700 pb-4">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-bold text-accent-blue uppercase tracking-wider mb-1">
+                    <span>Tests of Details of Balances (TDB)</span> • <span>Elder Bab 16 & SA 320</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Command Center Audit Piutang Usaha</h1>
+                <p class="text-slate-400 mt-1 text-sm md:text-base">PT Usaha Sejahtera Mandiri (PT USM) — KKP B.100 (Populasi Bruto: Rp 18,5 Miliar)</p>
+            </div>
+            <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 shadow-sm flex items-center gap-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-accent-green animate-pulse"></div>
+                <span class="text-xs font-bold tracking-wider text-slate-300">RIG VERIFIKASI AKTIF</span>
+            </div>
+        </header>
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1 -->
+            <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col justify-between">
+                <span class="text-[10px] text-slate-400 font-bold tracking-wider mb-1">SALDO PIUTANG NETO (ADJUSTED)</span>
+                <span id="kpi-ar-balance" class="text-2xl font-bold text-white font-mono">Rp 18.500<span class="text-base text-slate-400">M</span></span>
+                <span id="kpi-ar-desc" class="text-xs text-amber-400 mt-1">Unadjusted (Belum Koreksi AJE)</span>
+            </div>
+            <!-- KPI 2 -->
+            <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col justify-between">
+                <span class="text-[10px] text-slate-400 font-bold tracking-wider mb-1">TOTAL ANOMALI KONFIRMASI</span>
+                <div class="flex items-baseline gap-2">
+                    <span class="text-2xl font-bold text-accent-red font-mono">Rp 565<span class="text-base text-red-300">M</span></span>
+                    <span class="text-xs text-slate-400">(4 Pelanggan)</span>
+                </div>
+                <div class="w-full bg-slate-900 h-1.5 mt-2 rounded-full overflow-hidden">
+                    <div class="bg-accent-red h-full" style="width: 100%"></div>
+                </div>
+            </div>
+            <!-- KPI 3 -->
+            <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col justify-between">
+                <span class="text-[10px] text-slate-400 font-bold tracking-wider mb-1">PERFORMANCE MATERIALITY (TE)</span>
+                <span class="text-2xl font-bold text-white font-mono">Rp 200<span class="text-base text-slate-400">M</span></span>
+                <span class="text-xs text-slate-500 mt-1">PM: Rp 400M | SUM: Rp 10M</span>
+            </div>
+            <!-- KPI 4 -->
+            <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col justify-between">
+                <span class="text-[10px] text-slate-400 font-bold tracking-wider mb-1">STATUS JURNAL PENYESUAIAN</span>
+                <span id="kpi-aje" class="text-2xl font-bold text-slate-500">UNEXECUTED</span>
+                <span id="kpi-aje-val" class="text-xs text-slate-500 mt-1">Rp 0 / Rp 565.0M</span>
+            </div>
+        </div>
+
+        <!-- MAIN LAYOUT: 2 Columns on Large Screens -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- LEFT COLUMN: Controls (Confirmation Probe, Materiality & AJE) -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- 1. PROBE KONFIRMASI PELANGGAN -->
+                <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col gap-4">
+                    <div class="border-b border-slate-700 pb-2">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider text-accent-blue">1. Probe Konfirmasi Pelanggan</h3>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label class="text-[10px] font-bold text-slate-400 tracking-wider">PILIH SAMPEL KONFIRMASI POSITIF</label>
+                        <select id="custSelect" onchange="changeFocusCustomer()" class="w-full bg-slate-900 border border-slate-600 text-white rounded-md px-3 py-2 text-sm focus:outline-none focus:border-accent-blue">
+                            <option value="1">CUST-015: PT Graha Elektro (Rp 350M)</option>
+                            <option value="2">CUST-042: PT Sinar Elektronik (Rp 45M)</option>
+                            <option value="3">CUST-078: PT Delta Teknindo (Rp 50M)</option>
+                            <option value="4">CUST-105: PT Mega Nusa (Rp 120M)</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-slate-850 p-3 rounded-lg border border-slate-700 space-y-1.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Asersi Elder Bab 16:</span>
+                            <span id="detail-assertion" class="font-bold text-accent-amber">Cutoff Objective</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Nilai Salah Saji:</span>
+                            <span id="detail-amount" class="font-mono font-bold text-white">Rp 350.000.000</span>
+                        </div>
+                        <div class="pt-1 border-t border-slate-700/80 text-slate-300 leading-relaxed" id="detail-desc">
+                            Pengiriman syarat FOB Destination baru tiba di gudang pelanggan pada 3 Jan 2024, namun penjualan sudah dicatat Des 2023.
+                        </div>
+                    </div>
+
+                    <button onclick="actuatePlunger()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-lg transition-colors border border-slate-600 text-sm flex items-center justify-center gap-2">
+                        <span>⚙️ UJI PLUNGER SAMPEL AKTIF</span>
+                    </button>
+                </div>
+
+                <!-- 2. MATERIALITY SIFTER PANEL (SA 320) -->
+                <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col gap-4">
+                    <div class="border-b border-slate-700 pb-2 flex justify-between items-center">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider text-accent-amber">2. Saringan Materialitas (SA 320)</h3>
+                        <span class="text-[10px] text-slate-400">EBT: Rp 8M</span>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between text-[10px] font-bold text-slate-400 tracking-wider">
+                            <span>SIMULASI SALAH SAJI (Rp)</span>
+                            <span class="text-accent-amber">TE: Rp 200M | SUM: Rp 10M</span>
+                        </div>
+                        <input type="range" id="rangeMisstatement" min="5" max="500" step="5" value="350" oninput="calcMateriality()">
+                        <div class="text-center mt-1">
+                            <span class="text-lg font-bold text-white font-mono" id="lblMisstatement">Rp 350 Juta</span>
+                        </div>
+                    </div>
+
+                    <div id="matResultBox" class="bg-red-500/10 border border-red-500/30 p-3 rounded-lg text-center transition-colors">
+                        <div id="txtMatCategory" class="text-xs font-bold text-slate-300 mb-1">Di Atas Performance Materiality (TE: Rp 200M)</div>
+                        <div id="txtMatAction" class="text-sm font-bold text-accent-red">WAJIB DIBUKUKAN AJE & PERLUAS SAMPEL</div>
+                    </div>
+                </div>
+
+                <!-- 3. AJE EXECUTION PANEL -->
+                <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 shadow-lg flex flex-col gap-4">
+                    <div class="border-b border-slate-700 pb-2 flex justify-between items-center">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider text-accent-green">3. Eksekusi 4 Proposed AJEs</h3>
+                        <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded text-slate-300">Total: Rp 565.0M</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-slate-900 p-2.5 rounded border border-slate-700">
+                            <div class="text-slate-500 text-[10px]">DEBET (PENJUALAN/KAS/BBN)</div>
+                            <div id="aje-debit" class="text-white font-bold text-sm mt-1">Rp 0</div>
+                        </div>
+                        <div class="bg-slate-900 p-2.5 rounded border border-slate-700">
+                            <div class="text-slate-500 text-[10px]">KREDIT PIUTANG & CADANGAN</div>
+                            <div id="aje-kredit" class="text-white font-bold text-sm mt-1">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <button id="btnAje" onclick="toggleAJE()" class="w-full bg-accent-blue hover:bg-blue-500 text-white font-bold py-2.5 rounded-lg transition-colors text-sm shadow-lg shadow-blue-900/50">
+                        EKSEKUSI BALANCING PISTON (Rp 565M)
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Visuals & Data Table -->
+            <div class="lg:col-span-2 space-y-6 flex flex-col">
+                
+                <!-- RIG VISUALIZATION -->
+                <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 shadow-lg relative flex-grow flex flex-col items-center justify-center overflow-hidden min-h-[360px]">
+                    
+                    <!-- Telemetry Overlay -->
+                    <div class="absolute top-4 left-4 right-4 flex flex-wrap justify-between items-start gap-2 pointer-events-none z-10">
+                        <div class="bg-slate-900/85 backdrop-blur border border-slate-700 p-2.5 rounded-lg">
+                            <div class="text-[10px] text-slate-400 font-bold mb-1">TELEMETRI SAMPEL: <span id="telemetry-cust-name" class="text-white">CUST-015 (PT Graha Elektro)</span></div>
+                            <div class="font-mono flex items-center gap-3">
+                                <div><span class="text-slate-500 text-[9px]">SALAH SAJI</span><br><span id="telemetry-amt" class="text-xs font-bold text-white">Rp 350M</span></div>
+                                <div class="text-slate-600 text-xs">|</div>
+                                <div><span class="text-slate-500 text-[9px]">BATAS TE</span><br><span class="text-xs font-bold text-accent-amber">Rp 200M</span></div>
+                                <div class="text-slate-600 text-xs">|</div>
+                                <div><span class="text-slate-500 text-[9px]">BATAS SUM</span><br><span class="text-xs text-slate-300">Rp 10M</span></div>
+                            </div>
+                        </div>
+                        <div id="telemetry-status" class="bg-red-500/20 text-accent-red border border-red-500 px-3 py-1.5 rounded-md font-bold text-xs backdrop-blur">
+                            MATERIAL (> TE) • WAJIB AJE
+                        </div>
+                    </div>
+
+                    <!-- SVG Area -->
+                    <svg viewBox="0 0 800 400" id="rigSvg" class="w-full h-full max-h-[380px] drop-shadow-2xl mt-8">
+                        <!-- Isometric Baseplate -->
+                        <polygon points="150,200 400,80 650,200 400,320" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                        <polygon points="150,200 400,320 400,340 150,220" fill="#0b1120" />
+                        <polygon points="650,200 400,320 400,340 650,220" fill="#151f32" />
+
+                        <!-- Grid -->
+                        <line x1="250" y1="150" x2="500" y2="270" stroke="#334155" stroke-dasharray="4,4" />
+                        <line x1="330" y1="110" x2="580" y2="230" stroke="#334155" stroke-dasharray="4,4" />
+
+                        <!-- Asset Tag -->
+                        <polygon points="195,210 265,175 295,190 225,225" fill="#3b82f6" opacity="0.85" />
+                        <text x="215" y="205" font-size="8" fill="#fff" font-weight="bold" transform="rotate(-26, 215, 205)">KKP-B100-USM</text>
+
+                        <!-- Plunger Groups (C1 to C4) -->
+                        <g transform="translate(-20, -10)">
+                            <!-- C1: CUST-015 -->
+                            <g id="cyl1" transform="translate(300, 160)">
+                                <path d="M -15 0 L 15 -15 L 15 35 L -15 50 Z" fill="#334155" stroke="#475569"/>
+                                <path d="M 15 -15 L 45 0 L 45 50 L 15 35 Z" fill="#1e293b" stroke="#475569"/>
+                                <polygon points="-15,0 15,-15 45,0 15,15" fill="#475569" />
+                                <rect id="plunger1" class="plunger" x="7" y="-55" width="16" height="40" rx="3" fill="#ef4444" />
+                                <circle id="led1" class="led-indicator" cx="15" cy="-20" r="4" fill="#ef4444" />
+                                <text x="15" y="65" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="monospace">CUST-015</text>
+                            </g>
+                            <!-- C2: CUST-042 -->
+                            <g id="cyl2" transform="translate(360, 190)">
+                                <path d="M -15 0 L 15 -15 L 15 35 L -15 50 Z" fill="#334155" stroke="#475569"/>
+                                <path d="M 15 -15 L 45 0 L 45 50 L 15 35 Z" fill="#1e293b" stroke="#475569"/>
+                                <polygon points="-15,0 15,-15 45,0 15,15" fill="#475569" />
+                                <rect id="plunger2" class="plunger" x="7" y="-55" width="16" height="40" rx="3" fill="#f59e0b" />
+                                <circle id="led2" class="led-indicator" cx="15" cy="-20" r="4" fill="#f59e0b" />
+                                <text x="15" y="65" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="monospace">CUST-042</text>
+                            </g>
+                            <!-- C3: CUST-078 -->
+                            <g id="cyl3" transform="translate(420, 220)">
+                                <path d="M -15 0 L 15 -15 L 15 35 L -15 50 Z" fill="#334155" stroke="#475569"/>
+                                <path d="M 15 -15 L 45 0 L 45 50 L 15 35 Z" fill="#1e293b" stroke="#475569"/>
+                                <polygon points="-15,0 15,-15 45,0 15,15" fill="#475569" />
+                                <rect id="plunger3" class="plunger" x="7" y="-55" width="16" height="40" rx="3" fill="#f59e0b" />
+                                <circle id="led3" class="led-indicator" cx="15" cy="-20" r="4" fill="#f59e0b" />
+                                <text x="15" y="65" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="monospace">CUST-078</text>
+                            </g>
+                            <!-- C4: CUST-105 -->
+                            <g id="cyl4" transform="translate(480, 250)">
+                                <path d="M -15 0 L 15 -15 L 15 35 L -15 50 Z" fill="#334155" stroke="#475569"/>
+                                <path d="M 15 -15 L 45 0 L 45 50 L 15 35 Z" fill="#1e293b" stroke="#475569"/>
+                                <polygon points="-15,0 15,-15 45,0 15,15" fill="#475569" />
+                                <rect id="plunger4" class="plunger" x="7" y="-55" width="16" height="40" rx="3" fill="#f59e0b" />
+                                <circle id="led4" class="led-indicator" cx="15" cy="-20" r="4" fill="#f59e0b" />
+                                <text x="15" y="65" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="monospace">CUST-105</text>
+                            </g>
+                        </g>
+
+                        <!-- Dial Gauge Meter (Misstatement Risk / Fairness) -->
+                        <g transform="translate(180, 80)">
+                            <circle cx="70" cy="70" r="45" fill="#0b1120" stroke="#475569" stroke-width="3" />
+                            <path d="M 35 70 A 35 35 0 0 1 105 70" fill="none" stroke="#334155" stroke-width="6" />
+                            <!-- Zones -->
+                            <path d="M 35 70 A 35 35 0 0 1 50 42" fill="none" stroke="#10b981" stroke-width="6" />
+                            <path d="M 50 42 A 35 35 0 0 1 85 40" fill="none" stroke="#f59e0b" stroke-width="6" />
+                            <path d="M 85 40 A 35 35 0 0 1 105 70" fill="none" stroke="#ef4444" stroke-width="6" />
+                            
+                            <text x="70" y="90" font-size="7.5" fill="#94a3b8" text-anchor="middle">AUDIT RISK</text>
+                            <line id="gaugeNeedle" x1="70" y1="70" x2="70" y2="40" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" class="gauge-needle" style="transform: rotate(50deg);" />
+                            <circle cx="70" cy="70" r="4" fill="#f59e0b" />
+                        </g>
+
+                        <!-- AJE Piston -->
+                        <g transform="translate(600, 150)">
+                            <rect x="0" y="0" width="30" height="80" fill="#0b1120" stroke="#475569" stroke-width="2" />
+                            <rect id="pistonBlock" class="piston-block" x="4" y="5" width="22" height="15" fill="#3b82f6" />
+                            <line x1="15" y1="0" x2="15" y2="-20" stroke="#64748b" stroke-width="2" />
+                            <text x="15" y="95" font-size="8" fill="#94a3b8" text-anchor="middle">AJE PISTON</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- TABLE DATA (LOG ANOMALI & PROPOSED AJE) -->
+                <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-lg overflow-hidden flex-shrink-0">
+                    <div class="p-3 border-b border-slate-700 bg-slate-850 flex justify-between items-center">
+                        <h3 class="text-sm font-bold text-white">Ikhtisar Temuan Konfirmasi & Proposed AJE (KKP B.100)</h3>
+                        <span class="text-[10px] text-slate-400">Klik baris untuk inspeksi</span>
+                    </div>
+                    <div class="custom-scroll overflow-x-auto">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-slate-900/50 text-slate-400 text-[10px] tracking-wider border-b border-slate-700">
+                                    <th class="py-2.5 px-4 font-bold">KODE</th>
+                                    <th class="py-2.5 px-4 font-bold">NAMA PELANGGAN</th>
+                                    <th class="py-2.5 px-4 font-bold">ASERSI ELDER BAB 16</th>
+                                    <th class="py-2.5 px-4 font-bold text-right">SALAH SAJI</th>
+                                    <th class="py-2.5 px-4 font-bold text-center">STATUS SA 320</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="text-xs divide-y divide-slate-700/50">
+                                <!-- Data di-render JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // 1. MASTER DATA KKP B.100 PT USM (4 Pelanggan Sampel)
+        const customers = {
+            1: {
+                id: 1,
+                code: "CUST-015",
+                name: "PT Graha Elektro",
+                assertion: "Cutoff Objective",
+                type: "Cutoff Sales (FOB Destination)",
+                amount: 350, // dalam Juta
+                amountStr: "Rp 350.000.000",
+                desc: "Pengiriman syarat FOB Destination baru tiba di gudang pelanggan pada 3 Jan 2024, namun penjualan sudah dicatat Des 2023. (AJE #01)",
+                elem: "plunger1",
+                led: "led1"
+            },
+            2: {
+                id: 2,
+                code: "CUST-042",
+                name: "PT Sinar Elektronik",
+                assertion: "Accuracy & Completeness",
+                type: "Retur Penjualan Unrecorded",
+                amount: 45,
+                amountStr: "Rp 45.000.000",
+                desc: "Barang cacat telah dikembalikan pelanggan pada 29 Des 2023 dan diterima gudang, namun Nota Kredit belum diterbitkan. (AJE #02)",
+                elem: "plunger2",
+                led: "led2"
+            },
+            3: {
+                id: 3,
+                code: "CUST-078",
+                name: "PT Delta Teknindo",
+                assertion: "Existence Objective",
+                type: "Pelunasan Kas Jalan / Lapping",
+                amount: 50,
+                amountStr: "Rp 50.000.000",
+                desc: "Pelanggan telah mentransfer pelunasan pada 30 Des 2023 (terbukti di rekening koran), namun belum dikreditkan ke kartu piutang. (AJE #03)",
+                elem: "plunger3",
+                led: "led3"
+            },
+            4: {
+                id: 4,
+                code: "CUST-105",
+                name: "PT Mega Nusa",
+                assertion: "Realizable Value Objective",
+                type: "Kurang Cadangan Kerugian Piutang",
+                amount: 120,
+                amountStr: "Rp 120.000.000",
+                desc: "Pelanggan dinyatakan pailit oleh pengadilan niaga dan menunggak >180 hari, namun penyisihan piutang tak tertagih belum dibentuk. (AJE #04)",
+                elem: "plunger4",
+                led: "led4"
+            }
+        };
+
+        let currentFocusId = 1;
+        let ajeExecuted = false;
+
+        // Inisialisasi awal
+        window.onload = () => {
+            renderDashboard();
+            syncControlsToFocus();
+            calcMateriality();
+        };
+
+        // 2. PEMILIHAN PELANGGAN KONFIRMASI
+        function changeFocusCustomer() {
+            currentFocusId = parseInt(document.getElementById("custSelect").value);
+            syncControlsToFocus();
+        }
+
+        function selectCustomerRow(id) {
+            currentFocusId = id;
+            document.getElementById("custSelect").value = id;
+            syncControlsToFocus();
+            actuatePlunger();
+        }
+
+        function syncControlsToFocus() {
+            const cust = customers[currentFocusId];
+            document.getElementById("detail-assertion").innerText = cust.assertion;
+            document.getElementById("detail-amount").innerText = cust.amountStr;
+            document.getElementById("detail-desc").innerText = cust.desc;
+
+            // Sinkronkan slider materialitas agar user langsung melihat evaluasi SA 320 untuk item tersebut
+            document.getElementById("rangeMisstatement").value = cust.amount;
+            calcMateriality();
+
+            updateTelemetryOverlay();
+            renderDashboard();
+        }
+
+        function actuatePlunger() {
+            const cust = customers[currentFocusId];
+            const plunger = document.getElementById(cust.elem);
+            if (plunger) {
+                plunger.style.transform = "translateY(22px)";
+                setTimeout(() => { plunger.style.transform = "translateY(0px)"; }, 400);
+            }
+        }
+
+        // 3. RENDER TABEL & LED VISUAL
+        function renderDashboard() {
+            const tbody = document.getElementById("table-body");
+            tbody.innerHTML = '';
+
+            Object.values(customers).forEach(cust => {
+                const isAboveTE = cust.amount > 200; // TE = Rp 200M
+                const badge = isAboveTE
+                    ? `<span class="bg-red-500/20 text-accent-red border border-red-500/50 px-2 py-0.5 rounded text-[10px] font-bold">WAJIB AJE (> TE)</span>`
+                    : `<span class="bg-amber-500/20 text-accent-amber border border-amber-500/50 px-2 py-0.5 rounded text-[10px] font-bold">DI ATAS SUM (> 10M)</span>`;
+
+                const tr = document.createElement('tr');
+                tr.onclick = () => selectCustomerRow(cust.id);
+                tr.className = cust.id === currentFocusId 
+                    ? "bg-slate-700/60 cursor-pointer transition-colors" 
+                    : "hover:bg-slate-800/80 cursor-pointer transition-colors";
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-mono text-accent-blue font-bold">${cust.code}</td>
+                    <td class="py-2.5 px-4 text-white font-medium">${cust.name}</td>
+                    <td class="py-2.5 px-4 text-slate-300">${cust.assertion}</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold text-white">${cust.amountStr}</td>
+                    <td class="py-2.5 px-4 text-center">${badge}</td>
+                `;
+                tbody.appendChild(tr);
+
+                // Update warna LED pada rig berdasarkan status AJE
+                const led = document.getElementById(cust.led);
+                const plunger = document.getElementById(cust.elem);
+                if (ajeExecuted) {
+                    if (led) led.setAttribute("fill", "#10b981");
+                    if (plunger) plunger.setAttribute("fill", "#10b981");
+                } else {
+                    const color = isAboveTE ? "#ef4444" : "#f59e0b";
+                    if (led) led.setAttribute("fill", color);
+                    if (plunger) plunger.setAttribute("fill", color);
+                }
+            });
+        }
+
+        function updateTelemetryOverlay() {
+            const cust = customers[currentFocusId];
+            const isAboveTE = cust.amount > 200;
+
+            document.getElementById("telemetry-cust-name").innerText = `${cust.code} (${cust.name})`;
+            document.getElementById("telemetry-amt").innerText = `Rp ${cust.amount}M`;
+
+            const statusEl = document.getElementById("telemetry-status");
+            if (ajeExecuted) {
+                statusEl.innerText = "TERKOREKSI (AJE DIBUKUKAN)";
+                statusEl.className = "bg-green-500/20 text-accent-green border border-green-500 px-3 py-1.5 rounded-md font-bold text-xs backdrop-blur";
+            } else if (isAboveTE) {
+                statusEl.innerText = "MATERIAL (> TE) • WAJIB AJE";
+                statusEl.className = "bg-red-500/20 text-accent-red border border-red-500 px-3 py-1.5 rounded-md font-bold text-xs backdrop-blur";
+            } else {
+                statusEl.innerText = "SIGNIFIKAN (> SUM) • AKUMULASI AJE";
+                statusEl.className = "bg-amber-500/20 text-accent-amber border border-amber-500 px-3 py-1.5 rounded-md font-bold text-xs backdrop-blur";
+            }
+        }
+
+        // 4. LOGIKA MATERIALITAS SA 320 (PM: 400M, TE: 200M, SUM: 10M)
+        function calcMateriality() {
+            const val = parseInt(document.getElementById("rangeMisstatement").value);
+            document.getElementById("lblMisstatement").innerText = `Rp ${val} Juta`;
+
+            const box = document.getElementById("matResultBox");
+            const txtCat = document.getElementById("txtMatCategory");
+            const txtAct = document.getElementById("txtMatAction");
+
+            if (val > 200) {
+                box.className = "bg-red-500/10 border border-red-500/30 p-3 rounded-lg text-center transition-colors";
+                txtCat.innerText = "Di Atas Performance Materiality (TE: Rp 200M)";
+                txtAct.innerText = "WAJIB DIBUKUKAN AJE & PERLUAS SAMPEL";
+                txtAct.className = "text-sm font-bold text-accent-red";
+            } else if (val > 10) {
+                box.className = "bg-amber-500/10 border border-amber-500/30 p-3 rounded-lg text-center transition-colors";
+                txtCat.innerText = "Di Atas SUM Threshold (Rp 10M - Rp 200M)";
+                txtAct.innerText = "CATAT DI UNADJUSTED SCHEDULE (SUM)";
+                txtAct.className = "text-sm font-bold text-accent-amber";
+            } else {
+                box.className = "bg-green-500/10 border border-green-500/30 p-3 rounded-lg text-center transition-colors";
+                txtCat.innerText = "Di Bawah SUM Threshold (Trivial ≤ Rp 10M)";
+                txtAct.innerText = "DIABAIKAN (INCONSEQUENTIAL)";
+                txtAct.className = "text-sm font-bold text-accent-green";
+            }
+        }
+
+        // 5. EKSEKUSI PISTON AJE (Rp 565 Juta)
+        function toggleAJE() {
+            ajeExecuted = !ajeExecuted;
+
+            const btn = document.getElementById("btnAje");
+            const piston = document.getElementById("pistonBlock");
+            const needle = document.getElementById("gaugeNeedle");
+            const kpiAje = document.getElementById("kpi-aje");
+            const kpiAjeVal = document.getElementById("kpi-aje-val");
+            const kpiArBal = document.getElementById("kpi-ar-balance");
+            const kpiArDesc = document.getElementById("kpi-ar-desc");
+            const debit = document.getElementById("aje-debit");
+            const kredit = document.getElementById("aje-kredit");
+
+            if (ajeExecuted) {
+                btn.innerText = "BATALKAN EKSEKUSI AJE (RESET)";
+                btn.className = "w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-lg transition-colors border border-slate-600 text-sm";
+                
+                // Gerakkan piston & jarum gauge ke zona hijau (wajar)
+                piston.setAttribute("y", "60");
+                piston.setAttribute("fill", "#10b981");
+                needle.style.transform = "rotate(-50deg)";
+
+                // Update KPI Saldo Piutang Neto (18.500M - 565M = 17.935M)
+                kpiArBal.innerHTML = `Rp 17.935<span class="text-base text-accent-green">M</span>`;
+                kpiArDesc.innerText = "Fairly Presented (Setelah Koreksi Rp 565M)";
+                kpiArDesc.className = "text-xs text-accent-green mt-1";
+
+                kpiAje.innerText = "BALANCED";
+                kpiAje.className = "text-2xl font-bold text-accent-green";
+                kpiAjeVal.innerText = "Rp 565.0M Tereksekusi";
+
+                debit.innerText = "Rp 565.0M";
+                kredit.innerText = "Rp 565.0M";
+                debit.className = "text-accent-green font-bold text-sm mt-1";
+                kredit.className = "text-accent-green font-bold text-sm mt-1";
+            } else {
+                btn.innerText = "EKSEKUSI BALANCING PISTON (Rp 565M)";
+                btn.className = "w-full bg-accent-blue hover:bg-blue-500 text-white font-bold py-2.5 rounded-lg transition-colors text-sm shadow-lg shadow-blue-900/50";
+                
+                // Kembalikan piston & jarum gauge ke zona merah (risiko tinggi)
+                piston.setAttribute("y", "5");
+                piston.setAttribute("fill", "#3b82f6");
+                needle.style.transform = "rotate(50deg)";
+
+                kpiArBal.innerHTML = `Rp 18.500<span class="text-base text-slate-400">M</span>`;
+                kpiArDesc.innerText = "Unadjusted (Belum Koreksi AJE)";
+                kpiArDesc.className = "text-xs text-amber-400 mt-1";
+
+                kpiAje.innerText = "UNEXECUTED";
+                kpiAje.className = "text-2xl font-bold text-slate-500";
+                kpiAjeVal.innerText = "Rp 0 / Rp 565.0M";
+
+                debit.innerText = "Rp 0";
+                kredit.innerText = "Rp 0";
+                debit.className = "text-white font-bold text-sm mt-1";
+                kredit.className = "text-white font-bold text-sm mt-1";
+            }
+
+            updateTelemetryOverlay();
+            renderDashboard();
+        }
+    </script>
+</body>
+</html>
