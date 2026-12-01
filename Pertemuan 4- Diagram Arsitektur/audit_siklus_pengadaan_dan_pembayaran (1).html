@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagram Interaktif: Audit Siklus Pengadaan & Pembayaran</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* slate-900 */
+            color: #f8fafc; /* slate-50 */
+            overflow-x: hidden;
+        }
+
+        .node-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .node-card.dimmed {
+            opacity: 0.3;
+            transform: scale(0.98);
+        }
+
+        .node-card.highlighted {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+            z-index: 20;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        svg.connector-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        path.connector {
+            fill: none;
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+        
+        path.connector.dimmed {
+            opacity: 0.1;
+        }
+        
+        path.connector.highlighted {
+            stroke-width: 4;
+            opacity: 1;
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-800 border-b border-slate-700 py-6 px-8 shadow-lg z-30">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+                    Arsitektur Audit Siklus Pengadaan & Pembayaran
+                </h1>
+                <p class="text-slate-400 text-sm mt-1">Berdasarkan Bab 17 Auditing and Assurance Services (Arens et al.)</p>
+            </div>
+            <div class="hidden md:flex space-x-4 text-xs font-medium">
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-600 mr-2"></span>Fungsi Bisnis</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-600 mr-2"></span>Pengendalian</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-2"></span>Akun Keuangan</span>
+                <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-purple-600 mr-2"></span>Audit</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Diagram Area -->
+    <main class="flex-1 relative overflow-auto p-8" id="diagram-container">
+        <svg class="connector-layer" id="svg-layer"></svg>
+        
+        <div class="min-w-[1000px] max-w-7xl mx-auto flex flex-col gap-12 pb-24">
+            
+            <!-- LAYER 1: Fungsi Bisnis (Blue) -->
+            <div class="w-full flex justify-center">
+                <div class="flex flex-col items-center gap-8 w-full max-w-2xl">
+                    <div class="text-blue-400 font-semibold text-sm uppercase tracking-widest border-b border-blue-500/30 pb-1 w-full text-center">1. Fungsi Bisnis & Alur Dokumen</div>
+                    
+                    <div class="node-card bg-blue-800 border-2 border-blue-500 rounded-xl p-5 w-64 text-center cursor-pointer shadow-lg shadow-blue-900/50" data-id="b1" onclick="showDetails('b1')">
+                        <div class="font-bold text-white mb-2">Memproses Pesanan Pembelian</div>
+                        <div class="text-blue-200 text-xs text-left list-disc list-inside">
+                            • Purchase Requisition<br>• Purchase Order (PO)
+                        </div>
+                    </div>
+
+                    <div class="node-card bg-blue-800 border-2 border-blue-500 rounded-xl p-5 w-64 text-center cursor-pointer shadow-lg shadow-blue-900/50" data-id="b2" onclick="showDetails('b2')">
+                        <div class="font-bold text-white mb-2">Menerima Barang & Jasa</div>
+                        <div class="text-blue-200 text-xs text-left">
+                            • Receiving Report<br>(Laporan Penerimaan)
+                        </div>
+                    </div>
+
+                    <div class="node-card bg-blue-800 border-2 border-blue-500 rounded-xl p-5 w-72 text-center cursor-pointer shadow-lg shadow-blue-900/50" data-id="b3" onclick="showDetails('b3')">
+                        <div class="font-bold text-white mb-2">Pengakuan Kewajiban / Utang</div>
+                        <div class="text-blue-200 text-xs text-left">
+                            • Vendor Invoice & Debit Memo<br>• Voucher Package<br>• A/P Master File
+                        </div>
+                    </div>
+
+                    <div class="node-card bg-blue-800 border-2 border-blue-500 rounded-xl p-5 w-72 text-center cursor-pointer shadow-lg shadow-blue-900/50" data-id="b4" onclick="showDetails('b4')">
+                        <div class="font-bold text-white mb-2">Memproses Pengeluaran Kas</div>
+                        <div class="text-blue-200 text-xs text-left">
+                            • Cek / Pembayaran Elektronik (EFT)<br>• Cash Disbursements Journal
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAYER 2: Pengendalian Internal (Green) -->
+            <div class="w-full mt-4">
+                <div class="text-emerald-400 font-semibold text-sm uppercase tracking-widest border-b border-emerald-500/30 pb-1 w-full text-center mb-6">2. Pos Pengendalian Internal Utama</div>
+                <div class="flex justify-center gap-6 flex-wrap">
+                    <div class="node-card bg-emerald-800 border-2 border-emerald-500 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-emerald-900/50" data-id="c1" onclick="showDetails('c1')">
+                        <div class="font-bold text-white text-sm">Otorisasi Pembelian & Pemasok</div>
+                        <div class="text-emerald-200 text-xs mt-1">Approved Vendors & Limit PO</div>
+                    </div>
+                    <div class="node-card bg-emerald-800 border-2 border-emerald-500 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-emerald-900/50" data-id="c2" onclick="showDetails('c2')">
+                        <div class="font-bold text-white text-sm">3-Way Matching</div>
+                        <div class="text-emerald-200 text-xs mt-1">Invoice + PO + Receiving Report</div>
+                    </div>
+                    <div class="node-card bg-emerald-800 border-2 border-emerald-500 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-emerald-900/50" data-id="c3" onclick="showDetails('c3')">
+                        <div class="font-bold text-white text-sm">Pemisahan Tugas</div>
+                        <div class="text-emerald-200 text-xs mt-1">Gudang vs A/P vs Kasir</div>
+                    </div>
+                    <div class="node-card bg-emerald-800 border-2 border-emerald-500 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-emerald-900/50" data-id="c4" onclick="showDetails('c4')">
+                        <div class="font-bold text-white text-sm">Pembatalan Dokumen</div>
+                        <div class="text-emerald-200 text-xs mt-1">Stempel 'PAID' pada Voucher</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAYER 3: Akun Laporan Keuangan (Yellow/Gold) -->
+            <div class="w-full mt-4">
+                <div class="text-amber-400 font-semibold text-sm uppercase tracking-widest border-b border-amber-500/30 pb-1 w-full text-center mb-6">3. Akun Laporan Keuangan Terdampak</div>
+                <div class="flex justify-center gap-6 flex-wrap">
+                    <div class="node-card bg-amber-600 border-2 border-amber-400 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-amber-900/50" data-id="a1" onclick="showDetails('a1')">
+                        <div class="font-bold text-white text-sm">Aset Terkait</div>
+                        <div class="text-amber-100 text-xs mt-1">[Balance Sheet]<br>Raw Materials, PPE, Prepaid</div>
+                    </div>
+                    <div class="node-card bg-amber-600 border-2 border-amber-400 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-amber-900/50" data-id="a2" onclick="showDetails('a2')">
+                        <div class="font-bold text-white text-sm">Utang Usaha (A/P)</div>
+                        <div class="text-amber-100 text-xs mt-1">[Balance Sheet]<br>Kewajiban Utama</div>
+                    </div>
+                    <div class="node-card bg-amber-600 border-2 border-amber-400 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-amber-900/50" data-id="a3" onclick="showDetails('a3')">
+                        <div class="font-bold text-white text-sm">Beban Operasional</div>
+                        <div class="text-amber-100 text-xs mt-1">[Income Statement]<br>Mfg, Selling, Admin</div>
+                    </div>
+                    <div class="node-card bg-amber-600 border-2 border-amber-400 rounded-xl p-4 w-56 text-center cursor-pointer shadow-lg shadow-amber-900/50" data-id="a4" onclick="showDetails('a4')">
+                        <div class="font-bold text-white text-sm">Kas Bank & Potongan</div>
+                        <div class="text-amber-100 text-xs mt-1">[Assets / Income]<br>Cash in Bank & Discounts</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LAYER 4: Pengujian Audit (Purple) -->
+            <div class="w-full mt-4">
+                <div class="text-purple-400 font-semibold text-sm uppercase tracking-widest border-b border-purple-500/30 pb-1 w-full text-center mb-6">4. Kerangka Pengujian Audit (Fase II & III)</div>
+                <div class="flex justify-center gap-6 flex-wrap">
+                    <div class="node-card bg-purple-800 border-2 border-purple-500 rounded-xl p-4 w-72 text-center cursor-pointer shadow-lg shadow-purple-900/50" data-id="t1" onclick="showDetails('t1')">
+                        <div class="font-bold text-white text-sm">TOC & STOT</div>
+                        <div class="text-purple-200 text-xs mt-1">Pengujian Pengendalian & Transaksi<br>• Vouching (Occurrence)<br>• Tracing (Completeness)</div>
+                    </div>
+                    <div class="node-card bg-purple-800 border-2 border-purple-500 rounded-xl p-4 w-72 text-center cursor-pointer shadow-lg shadow-purple-900/50" data-id="t2" onclick="showDetails('t2')">
+                        <div class="font-bold text-white text-sm">Prosedur Analitis (SAP)</div>
+                        <div class="text-purple-200 text-xs mt-1">Substantive Analytical Procedures<br>• Evaluasi Fluktuasi Beban<br>• Analisis Rasio</div>
+                    </div>
+                    <div class="node-card bg-purple-800 border-2 border-purple-500 rounded-xl p-4 w-72 text-center cursor-pointer shadow-lg shadow-purple-900/50" data-id="t3" onclick="showDetails('t3')">
+                        <div class="font-bold text-white text-sm">Pengujian Rincian Saldo (TDB)</div>
+                        <div class="text-purple-200 text-xs mt-1">Test of Details of Balances<br>• Search for Unrecorded Liabilities<br>• Vendor Confirmations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Side Panel for Details -->
+    <div id="details-panel" class="fixed right-0 top-0 h-full w-[400px] bg-slate-800 shadow-[2xl] border-l border-slate-700 transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+        <div class="p-6 border-b border-slate-700 flex justify-between items-center bg-slate-900/50">
+            <h2 id="panel-title" class="text-xl font-bold text-white">Detail Komponen</h2>
+            <button onclick="closeDetails()" class="text-slate-400 hover:text-white transition-colors p-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto flex-1 text-sm text-slate-300 space-y-6">
+            <div>
+                <h3 class="text-xs font-semibold text-slate-500 uppercase mb-2">Deskripsi Fungsi</h3>
+                <p id="panel-desc" class="leading-relaxed"></p>
+            </div>
+            <div>
+                <h3 class="text-xs font-semibold text-slate-500 uppercase mb-2">Dokumen / Catatan Terkait</h3>
+                <ul id="panel-docs" class="list-disc list-inside bg-slate-900/50 p-3 rounded-lg border border-slate-700 space-y-1"></ul>
+            </div>
+            <div>
+                <h3 class="text-xs font-semibold text-slate-500 uppercase mb-2">Tujuan Audit Utama / Risiko</h3>
+                <div id="panel-audit" class="bg-slate-700/30 p-3 rounded-lg border border-slate-600 text-slate-200"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div id="instruction" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800/90 backdrop-blur border border-slate-600 px-6 py-3 rounded-full shadow-2xl pointer-events-none transition-opacity duration-500 z-40">
+        <p class="text-sm text-slate-300">Hover / Klik kotak untuk melihat interaksi arsitektur audit</p>
+    </div>
+
+    <script>
+        // Data Struktur Konten (Berdasarkan dokumen bab 17)
+        const nodeData = {
+            'b1': {
+                title: 'Memproses Pesanan Pembelian (Processing Purchase Orders)',
+                desc: 'Langkah awal dari siklus pengadaan. Berfungsi untuk mengidentifikasi dan memvalidasi kebutuhan barang/jasa dari berbagai departemen internal sebelum dilakukan pemesanan resmi ke pihak eksternal.',
+                docs: ['Purchase Requisition (Permintaan Pembelian)', 'Purchase Order (PO) - Dokumen Otorisasi Resmi'],
+                audit: 'Memastikan pembelian hanya dilakukan untuk kebutuhan sah perusahaan (Keterjadian/Occurrence) dan harga sudah disetujui.',
+                connections: ['b2', 'c1'],
+                layer: 'blue'
+            },
+            'b2': {
+                title: 'Menerima Barang & Jasa (Receiving Goods & Services)',
+                desc: 'Titik krusial di mana kewajiban perusahaan mulai diakui. Bagian penerimaan memeriksa fisik barang yang tiba, mencocokkannya dengan PO, dan membuat laporan.',
+                docs: ['Receiving Report (Laporan Penerimaan Barang)'],
+                audit: 'Risiko pencurian persediaan tinggi di titik ini. Pengakuan awal untuk cut-off pembelian (Kelengkapan/Completeness).',
+                connections: ['b3', 'c3'],
+                layer: 'blue'
+            },
+            'b3': {
+                title: 'Pengakuan Kewajiban / Utang (Recognizing Liability)',
+                desc: 'Fungsi untuk mengakui secara hukum dan akuntansi bahwa perusahaan memiliki utang kepada vendor. Melibatkan pencatatan di jurnal dan pembaruan buku besar pembantu.',
+                docs: ['Vendor\'s Invoice (Faktur Pemasok)', 'Debit Memo (Retur)', 'Voucher Package (Paket Pencocokan)', 'Acquisitions Journal (Jurnal Pembelian)', 'A/P Master File'],
+                audit: 'Fokus pada Keakuratan (Accuracy) dan Keterjadian (Occurrence). Risiko pencatatan ganda atau kewajiban fiktif tinggi.',
+                connections: ['b4', 'c2', 'a1', 'a2', 'a3'],
+                layer: 'blue'
+            },
+            'b4': {
+                title: 'Memproses Pengeluaran Kas (Cash Disbursements)',
+                desc: 'Fungsi pelunasan kewajiban utang usaha. Melibatkan otorisasi transfer dana atau penandatanganan cek berdasarkan voucher yang telah diverifikasi.',
+                docs: ['Cek / Electronic Funds Transfer (EFT)', 'Cash Disbursements Journal', 'Cancelled Checks / Dokumen dicap Lunas'],
+                audit: 'Pencegahan terhadap pembayaran ganda dan pencurian kas. Pemisahan fungsi penyimpan aset (kasir) dan pencatat sangat krusial.',
+                connections: ['a2', 'a4', 'c4'],
+                layer: 'blue'
+            },
+            'c1': {
+                title: 'Otorisasi Pembelian & Pemasok',
+                desc: 'Pengendalian pencegahan. Pembelian hanya boleh dilakukan melalui vendor yang telah masuk dalam Approved Vendor List (Daftar Pemasok Disetujui) dengan batas kewenangan nilai nominal yang jelas.',
+                docs: ['Master File Vendor', 'Matriks Otorisasi Pembelian'],
+                audit: 'Mencegah kecurangan (Fraud) vendor fiktif (Contoh: Kasus G&J Pepsi-Cola).',
+                connections: ['b1', 't1'],
+                layer: 'green'
+            },
+            'c2': {
+                title: '3-Way Matching (Pencocokan 3 Arah)',
+                desc: 'Verifikasi independen oleh bagian Utang Usaha. Memastikan kesesuaian antara Faktur Pemasok (Invoice), Pesanan Pembelian (PO), dan Laporan Penerimaan Barang sebelum voucher dibuat.',
+                docs: ['Voucher Package', 'Sistem ERP Matching Otomatis'],
+                audit: 'Menguji keakuratan moneter transaksi pembelian dan eksistensi kewajiban nyata.',
+                connections: ['b3', 't1'],
+                layer: 'green'
+            },
+            'c3': {
+                title: 'Pemisahan Tugas (Segregation of Duties)',
+                desc: 'Pemisahan yang ketat antara personel pembuat pesanan, penerima barang di gudang (Aset), pengelola catatan utang (Pencatatan), dan penandatangan cek/kas (Otorisasi).',
+                docs: ['Struktur Organisasi', 'Log Akses Sistem (Role-Based Access)'],
+                audit: 'Mengurangi Control Risk (Risiko Pengendalian). Mencegah penyelewengan aset tanpa kolusi.',
+                connections: ['b2', 'b4', 't1'],
+                layer: 'green'
+            },
+            'c4': {
+                title: 'Pembatalan Dokumen Pendukung',
+                desc: 'Pemberian stempel "PAID" atau penandaan elektronik pada seluruh dokumen voucher pendukung secara otomatis saat cek/kas dibayarkan.',
+                docs: ['Cancelled Vouchers', 'Cancelled Invoices'],
+                audit: 'Mencegah resiko duplicate payment (pembayaran ganda) untuk faktur yang sama.',
+                connections: ['b4', 't1'],
+                layer: 'green'
+            },
+            'a1': {
+                title: 'Aset Terkait (Aset Tetap, Persediaan)',
+                desc: 'Akun neraca yang umumnya bersaldo debit. Bertambah akibat proses pengakuan kewajiban pembelian.',
+                docs: ['Buku Besar Aset', 'Buku Besar Persediaan'],
+                audit: 'Pengujian eksistensi dan penilaian aset di akhir tahun.',
+                connections: ['b3', 't2'],
+                layer: 'yellow'
+            },
+            'a2': {
+                title: 'Utang Usaha (Accounts Payable)',
+                desc: 'Akun krusial dalam siklus ini. Dikredit saat pembelian diakui, didebit saat pembayaran kas dilakukan.',
+                docs: ['Trial Balance A/P', 'A/P Master File'],
+                audit: 'Risiko utama adalah Penyajian Kurang (Understatement). Auditor fokus mencari utang tak tercatat.',
+                connections: ['b3', 'b4', 't3'],
+                layer: 'yellow'
+            },
+            'a3': {
+                title: 'Beban Operasional',
+                desc: 'Akun Laba/Rugi. Mencakup beban manufaktur, administrasi, penjualan, sewa, listrik yang timbul akibat siklus ini.',
+                docs: ['Buku Besar Beban', 'Laporan Laba Rugi'],
+                audit: 'Pengujian klasifikasi yang tepat antara aset (dikapitalisasi) vs beban (dibebankan).',
+                connections: ['b3', 't2'],
+                layer: 'yellow'
+            },
+            'a4': {
+                title: 'Kas di Bank & Potongan Pembelian',
+                desc: 'Akun yang dipengaruhi langsung oleh fungsi pengeluaran kas pelunasan kewajiban utang.',
+                docs: ['Rekonsiliasi Bank', 'Jurnal Pengeluaran Kas'],
+                audit: 'Pemastian kelengkapan pengeluaran kas dan keakuratan kalkulasi potongan pembelian.',
+                connections: ['b4'],
+                layer: 'yellow'
+            },
+            't1': {
+                title: 'Test of Controls & Substantive Tests of Transactions',
+                desc: 'Fase II Metodologi Audit. Fokus memverifikasi efektivitas operasional pengendalian dan kebenaran moneter transaksi di awal.',
+                docs: ['Kertas Kerja Vouching (Jurnal ke Bukti)', 'Kertas Kerja Tracing (Bukti ke Jurnal)'],
+                audit: 'Jika TOC berhasil, Control Risk dinilai rendah, sehingga pengujian Fase III (TDB) dapat diminimalisir volumenya.',
+                connections: ['c1', 'c2', 'c3', 'c4'],
+                layer: 'purple'
+            },
+            't2': {
+                title: 'Substantive Analytical Procedures (SAP)',
+                desc: 'Fase III. Mengevaluasi kelayakan keseluruhan saldo dengan membandingkan rasio, tren historis, dan ekspektasi auditor.',
+                docs: ['Kertas Kerja Analisis Fluktuasi Beban', 'Analisis Rasio Utang Usaha'],
+                audit: 'Sangat efektif mendeteksi anomali pada akun beban operasional dan estimasi kewajiban.',
+                connections: ['a3'],
+                layer: 'purple'
+            },
+            't3': {
+                title: 'Test of Details of Balances (TDB)',
+                desc: 'Fase III. Prosedur akhir untuk memverifikasi saldo akhir secara mendetail pada tanggal neraca, terutama akun Utang Usaha (A/P).',
+                docs: ['Search for Unrecorded Liabilities (Out-of-Period)', 'Vendor Statements', 'Zero-Balance Confirmations', 'Inventory Cut-off (FOB)'],
+                audit: 'Search for Unrecorded Liabilities adalah prosedur wajib untuk memitigasi risiko understatement kewajiban.',
+                connections: ['a2'],
+                layer: 'purple'
+            }
+        };
+
+        // Konfigurasi Hubungan Manual (Garis)
+        const connections = [
+            // Alur Fungsi Bisnis
+            { from: 'b1', to: 'b2', color: '#3b82f6', style: 'solid', dir: 'down' },
+            { from: 'b2', to: 'b3', color: '#3b82f6', style: 'solid', dir: 'down' },
+            { from: 'b3', to: 'b4', color: '#3b82f6', style: 'solid', dir: 'down' },
+            
+            // Pengendalian ke Fungsi
+            { from: 'c1', to: 'b1', color: '#10b981', style: 'dashed', dir: 'up' },
+            { from: 'c2', to: 'b3', color: '#10b981', style: 'dashed', dir: 'up' },
+            { from: 'c4', to: 'b4', color: '#10b981', style: 'dashed', dir: 'up' },
+            
+            // Fungsi ke Akun
+            { from: 'b3', to: 'a2', color: '#f59e0b', style: 'solid', dir: 'down' }, // Kredit AP
+            { from: 'b4', to: 'a2', color: '#f59e0b', style: 'solid', dir: 'up' },   // Debit AP
+            
+            // Audit ke lainnya
+            { from: 't3', to: 'a2', color: '#a855f7', style: 'dashed', dir: 'up' },
+            { from: 't1', to: 'c2', color: '#a855f7', style: 'dashed', dir: 'up' }
+        ];
+
+        // State & Variabel DOM
+        const svgLayer = document.getElementById('svg-layer');
+        const diagramContainer = document.getElementById('diagram-container');
+        const nodes = document.querySelectorAll('.node-card');
+        const panel = document.getElementById('details-panel');
+        const instruction = document.getElementById('instruction');
+        
+        let linesData = [];
+        let activeHoverId = null;
+
+        // Fungsi menggambar kurva (SVG Path)
+        function createPath(x1, y1, x2, y2, color, style, isArrow = true) {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            
+            // Kalkulasi control points untuk kurva bezier yang halus
+            // Asumsi mayoritas pergerakan vertikal
+            const curvature = Math.abs(y2 - y1) * 0.5;
+            let d = '';
+            
+            if (Math.abs(x1 - x2) < 50) {
+                // Hampir vertikal lurus
+                d = `M ${x1},${y1} L ${x2},${y2}`;
+            } else {
+                // Melengkung
+                d = `M ${x1},${y1} C ${x1},${y1 + curvature} ${x2},${y2 - curvature} ${x2},${y2}`;
+            }
+
+            path.setAttribute('d', d);
+            path.setAttribute('stroke', color);
+            path.classList.add('connector');
+            
+            if (style === 'dashed') {
+                path.setAttribute('stroke-dasharray', '5, 5');
+            }
+
+            // Arrow marker
+            if (isArrow) {
+                const markerId = `arrow-${color.replace('#', '')}`;
+                createMarker(markerId, color);
+                path.setAttribute('marker-end', `url(#${markerId})`);
+            }
+
+            return path;
+        }
+
+        function createMarker(id, color) {
+            if(document.getElementById(id)) return; // Sudah ada
+
+            const defs = svgLayer.querySelector('defs') || document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            if(!svgLayer.querySelector('defs')) svgLayer.appendChild(defs);
+
+            const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+            marker.setAttribute('id', id);
+            marker.setAttribute('markerWidth', '10');
+            marker.setAttribute('markerHeight', '10');
+            marker.setAttribute('refX', '9');
+            marker.setAttribute('refY', '3');
+            marker.setAttribute('orient', 'auto');
+            marker.setAttribute('markerUnits', 'strokeWidth');
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M0,0 L0,6 L9,3 z');
+            path.setAttribute('fill', color);
+
+            marker.appendChild(path);
+            defs.appendChild(marker);
+        }
+
+        // Kalkulasi dan render garis
+        function renderLines() {
+            svgLayer.innerHTML = ''; // Bersihkan
+            linesData = [];
+
+            const containerRect = diagramContainer.getBoundingClientRect();
+
+            connections.forEach(conn => {
+                const el1 = document.querySelector(`[data-id="${conn.from}"]`);
+                const el2 = document.querySelector(`[data-id="${conn.to}"]`);
+
+                if (el1 && el2) {
+                    const rect1 = el1.getBoundingClientRect();
+                    const rect2 = el2.getBoundingClientRect();
+
+                    // Koordinat relatif terhadap container
+                    const scrollTop = diagramContainer.scrollTop;
+                    const scrollLeft = diagramContainer.scrollLeft;
+
+                    let x1 = (rect1.left + rect1.right) / 2 - containerRect.left + scrollLeft;
+                    let y1 = (conn.dir === 'down') ? (rect1.bottom - containerRect.top + scrollTop) : (rect1.top - containerRect.top + scrollTop);
+                    
+                    let x2 = (rect2.left + rect2.right) / 2 - containerRect.left + scrollLeft;
+                    let y2 = (conn.dir === 'down') ? (rect2.top - containerRect.top + scrollTop - 5) : (rect2.bottom - containerRect.top + scrollTop + 5);
+
+                    // Penyesuaian jika arah kebalikan secara layout fisik
+                    if(rect1.top > rect2.top && conn.dir === 'down') {
+                        y1 = rect1.top - containerRect.top + scrollTop;
+                        y2 = rect2.bottom - containerRect.top + scrollTop + 5;
+                    }
+
+                    const path = createPath(x1, y1, x2, y2, conn.color, conn.style);
+                    path.dataset.from = conn.from;
+                    path.dataset.to = conn.to;
+                    
+                    svgLayer.appendChild(path);
+                    linesData.push({ path, from: conn.from, to: conn.to });
+                }
+            });
+        }
+
+        // Interaktivitas Hover
+        function handleHover(id) {
+            if (!id) return;
+            activeHoverId = id;
+            
+            // Sembunyikan instruksi setelah interaksi pertama
+            if(instruction) instruction.style.opacity = '0';
+
+            const data = nodeData[id];
+            const relatedIds = [id, ...(data.connections || [])];
+            
+            // Cari dari data node lain yang memiliki koneksi ke node ini (Reverse connection)
+            Object.keys(nodeData).forEach(key => {
+                if(nodeData[key].connections && nodeData[key].connections.includes(id)) {
+                    relatedIds.push(key);
+                }
+            });
+
+            // Update DOM Classes (Nodes)
+            nodes.forEach(node => {
+                const nodeId = node.dataset.id;
+                if (relatedIds.includes(nodeId)) {
+                    node.classList.remove('dimmed');
+                    if (nodeId === id) {
+                        node.classList.add('highlighted');
+                    } else {
+                        node.classList.remove('highlighted');
+                    }
+                } else {
+                    node.classList.add('dimmed');
+                    node.classList.remove('highlighted');
+                }
+            });
+
+            // Update DOM Classes (Lines)
+            linesData.forEach(line => {
+                if (line.from === id || line.to === id || (relatedIds.includes(line.from) && relatedIds.includes(line.to))) {
+                    line.path.classList.remove('dimmed');
+                    line.path.classList.add('highlighted');
+                } else {
+                    line.path.classList.add('dimmed');
+                    line.path.classList.remove('highlighted');
+                }
+            });
+        }
+
+        function resetHover() {
+            activeHoverId = null;
+            nodes.forEach(node => {
+                node.classList.remove('dimmed', 'highlighted');
+            });
+            linesData.forEach(line => {
+                line.path.classList.remove('dimmed', 'highlighted');
+            });
+        }
+
+        // Interaksi Klik (Detail Panel)
+        function showDetails(id) {
+            const data = nodeData[id];
+            if (!data) return;
+
+            document.getElementById('panel-title').innerText = data.title;
+            document.getElementById('panel-desc').innerText = data.desc;
+            document.getElementById('panel-audit').innerText = data.audit;
+
+            const docsList = document.getElementById('panel-docs');
+            docsList.innerHTML = '';
+            data.docs.forEach(doc => {
+                const li = document.createElement('li');
+                li.innerText = doc;
+                docsList.appendChild(li);
+            });
+
+            // Beri pewarnaan judul panel sesuai layer
+            const titleEl = document.getElementById('panel-title');
+            titleEl.className = 'text-xl font-bold'; // reset
+            if(data.layer === 'blue') titleEl.classList.add('text-blue-400');
+            else if(data.layer === 'green') titleEl.classList.add('text-emerald-400');
+            else if(data.layer === 'yellow') titleEl.classList.add('text-amber-400');
+            else if(data.layer === 'purple') titleEl.classList.add('text-purple-400');
+
+            // Buka Panel
+            panel.classList.remove('translate-x-full');
+        }
+
+        function closeDetails() {
+            panel.classList.add('translate-x-full');
+        }
+
+        // Event Listeners Setup
+        nodes.forEach(node => {
+            node.addEventListener('mouseenter', () => handleHover(node.dataset.id));
+            node.addEventListener('mouseleave', resetHover);
+        });
+
+        window.addEventListener('resize', () => {
+            // Re-render lines on resize for responsive adaptation
+            setTimeout(renderLines, 100); 
+        });
+
+        // Initialize Layout
+        window.addEventListener('DOMContentLoaded', () => {
+            // Sedikit timeout untuk memastikan DOM layout stabil sebelum menggambar SVG
+            setTimeout(() => {
+                renderLines();
+                // Hapus instruksi otomatis setelah 8 detik jika tidak ada interaksi
+                setTimeout(() => {
+                    if(instruction && activeHoverId === null) {
+                        instruction.style.opacity = '0';
+                    }
+                }, 8000);
+            }, 300);
+        });
+        
+    </script>
+</body>
+</html>

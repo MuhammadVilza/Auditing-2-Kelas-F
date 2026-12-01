@@ -1,0 +1,142 @@
+================================================================================
+STUDI KASUS PRAKTIKUM MATA KULIAH AUDITING
+PROFIL PERUSAHAAN MANUFAKTUR MEBEL: PT. ABC
+(Konsep Visualisasi Simulasi Operasional Isometric 3D)
+================================================================================
+
+1. PROFIL UMUM PERUSAHAAN
+--------------------------------------------------------------------------------
+Nama Perusahaan  : PT. ABC
+Bidang Usaha     : Manufaktur Furnitur / Mebel Kayu
+Produk Unggulan  : Sofa Rangka Kayu Berlapis Kain (Upholstered Wooden Sofa)
+Bahan Baku Utama : Kayu Solid (Jati, Mahoni, Sungkai) dalam bentuk papan/balok
+Bahan Penolong   : Kain Pelapis Sofa / Fabrics (beludru, kanvas, kulit sintetis),
+                   busa (foam), pegas/per, lem kayu, sekrup, amplas, dan pernis.
+Model Produksi   : Make-to-Stock (lini ritel standar) & Make-to-Order (pesanan
+                   khusus proyek perhotelan dan perkantoran).
+Sistem Akuntansi : Sistem pencatatan persediaan Perpetual dengan metode kalkulasi
+                   biaya Job Order Costing (pesanan khusus) dan Process Costing
+                   (lini produksi massal).
+
+Tujuan dalam Praktikum Audit:
+PT. ABC dirancang sebagai entitas simulasi bagi mahasiswa untuk mempraktikkan
+pengujian pengendalian internal (Test of Controls) dan pengujian substantif
+(Substantive Tests) pada Siklus Pengadaan & Pembayaran, Siklus Persediaan &
+Pergudangan, serta Siklus Penjualan & Penagihan.
+
+
+2. PEMETAAN AREA & ZONA OPERASIONAL (UNTUK SIMULASI ISOMETRIC 3D)
+--------------------------------------------------------------------------------
+Tata letak fasilitas pabrik PT. ABC dalam simulasi Isometric 3D dibagi menjadi
+tiga zona pergudangan terpisah dan tiga departemen produksi yang terhubung oleh
+jalur logistik internal:
+
+A. ZONA PERGUDANGAN (3 DIVISI GUDANG TERPISAH)
+   Setiap gudang memiliki akses terkunci, kepala gudang terpisah, kartu kendali
+   persediaan (Bin Card), dan pemindai barcode untuk mutasi fisik barang.
+
+   1) Gudang Bahan Baku (Raw Materials Warehouse)
+      - Isi & Karakteristik: Menyimpan kayu papan/balok yang telah dikeringkan
+        (kiln-dried) serta gulungan kain pelapis sofa (fabrics), busa, pegas,
+        lem, dan bahan kimia finishing.
+      - Titik Kontrol Audit: Berbatasan langsung dengan area penerimaan barang
+        (Receiving Dock), tempat staf penerimaan memeriksa fisik kiriman vendor
+        dan menerbitkan Receiving Report berdasarkan Purchase Order (PO).
+
+   2) Gudang Barang Dalam Proses (Work-in-Process / WIP Warehouse)
+      - Isi & Karakteristik: Area penyimpanan sementara (staging area) untuk
+        barang setengah jadi yang berpindah antar-departemen, seperti rangka
+        kayu mentah yang baru dirakit maupun rangka yang sudah dicat dan
+        menunggu proses pelapisan kain.
+      - Titik Kontrol Audit: Setiap perpindahan masuk/keluar area WIP wajib
+        menggunakan WIP Transfer Ticket / Material Requisition untuk melacak
+        akumulasi biaya tenaga kerja langsung dan overhead pabrik.
+
+   3) Gudang Barang Jadi (Finished Goods Warehouse)
+      - Isi & Karakteristik: Menyimpan unit sofa yang telah lulus inspeksi
+        kualitas akhir (Quality Control), terkemas plastik pelindung dan kardus,
+        serta siap dimuat di area pengiriman (Shipping Dock).
+      - Titik Kontrol Audit: Pengeluaran sofa dari gudang hanya diizinkan jika
+        terdapat Delivery Order / Shipping Order yang telah diotorisasi oleh
+        bagian Penjualan dan Otorisasi Kredit.
+
+
+B. DEPARTEMENTALISASI PROSES PRODUKSI (3 DEPARTEMEN UTAMA)
+   Proses konversi bahan baku menjadi sofa jadi berjalan secara sekuensial
+   melalui tiga departemen produksi berikut:
+
+   1) Departemen 1: Pemotongan & Pembentukan Rangka (Cutting & Framing Dept.)
+      - Aktivitas : Mengambil balok/papan kayu dari Gudang Bahan Baku dengan
+                    dokumen Material Requisition. Melakukan pemotongan pola,
+                    penyerutan, pembuatan sambungan (joinery), dan perakitan
+                    kerangka dasar sofa.
+      - Output    : Rangka sofa mentah (raw wooden frame) yang dipindahkan ke
+                    Gudang WIP untuk dicatat sebelum masuk ke tahap berikutnya.
+
+   2) Departemen 2: Penghalusan & Pengecatan (Sanding & Finishing Dept.)
+      - Aktivitas : Mengambil rangka sofa mentah dari Gudang WIP serta bahan
+                    penolong (amplas, dempul, wood stain, pernis/cat) dari
+                    Gudang Bahan Baku. Melakukan pengamplasan bagian kayu yang
+                    terekspos (kaki dan sandaran tangan sofa) serta penyemprotan
+                    lapisan pewarna dan pelindung kayu.
+      - Output    : Rangka sofa halus dan terlapisi finishing yang dikembalikan
+                    ke Gudang WIP untuk pengeringan sempurna.
+
+   3) Departemen 3: Pelapisan Kain & Perakitan Akhir (Upholstery & Assembly Dept.)
+      - Aktivitas : Mengambil rangka sofa matang dari Gudang WIP serta mengambil
+                    gulungan kain pelapis (fabrics), busa, pegas, benang jahit,
+                    dan aksesori dari Gudang Bahan Baku. Melakukan pemotongan
+                    pola kain, penjahitan sarung bantal/dudukan, pemasangan
+                    pegas dan busa, penembakan staples kain, pemasangan kaki
+                    sofa, serta uji kualitas akhir (QC).
+      - Output    : Sofa jadi siap jual yang ditransfer secara resmi ke Gudang
+                    Barang Jadi disertai Production Completion Report.
+
+
+3. RINGKASAN ALUR DOKUMEN & TITIK KRITIS PRAKTIKUM AUDIT
+--------------------------------------------------------------------------------
+[1] Siklus Pengadaan & Pembayaran
+    - Aktivitas     : Pembelian kayu solid dan gulungan kain fabrics dari
+                      pemasok terdaftar (Approved Vendor List).
+    - Dokumen Kunci : Purchase Requisition, Purchase Order (PO), Receiving
+                      Report, Vendor Invoice, Voucher Package.
+    - Fokus Audit   : Pengujian 3-way matching, keterjadian (occurrence), dan
+                      pencarian utang tak tercatat (unrecorded liabilities).
+
+[2] Siklus Persediaan & Pergudangan
+    - Aktivitas     : Mutasi fisik kayu & fabrics dari Gudang Bahan Baku ->
+                      Dept. 1, Dept. 2, Dept. 3 (via Gudang WIP) -> Gudang
+                      Barang Jadi.
+    - Dokumen Kunci : Material Requisition, WIP Transfer Ticket, Job Cost Sheet,
+                      Bin Card, Laporan Stock Opname.
+    - Fokus Audit   : Observasi penghitungan fisik persediaan (physical count),
+                      pengujian pisah batas (cutoff) perpindahan antar-gudang,
+                      serta evaluasi alokasi overhead dan kain sisa (scrap).
+
+[3] Siklus Penjualan & Penagihan
+    - Aktivitas     : Pengeluaran sofa dari Gudang Barang Jadi ke armada
+                      pengiriman pelanggan.
+    - Dokumen Kunci : Sales Order, Delivery Order, Bill of Lading, Sales Invoice.
+    - Fokus Audit   : Kelengkapan pengiriman, keterjadian penjualan, dan
+                      ketepatan cutoff pengakuan pendapatan akhir periode.
+
+
+4. PANDUAN DESAIN VISUALISASI SIMULASI ISOMETRIC 3D
+--------------------------------------------------------------------------------
+1) Kode Warna Lantai (Zoning):
+   - Biru          : Area Kantor Administrasi, Pembelian, dan Akuntansi.
+   - Kuning/Oranye : Tiga Zona Gudang (Gudang Bahan Baku, WIP, Barang Jadi).
+   - Hijau         : Tiga Ruang Departemen Produksi (Cutting, Finishing, Upholstery).
+
+2) Animasi Alur Logistik:
+   - Visualisasi truk pemasok menurunkan kayu & gulungan fabrics di Receiving Dock.
+   - Pergerakan forklift internal membawa kayu/fabrics dari Gudang Bahan Baku ke
+     tiap departemen, dan memindahkan rangka setengah jadi ke Gudang WIP.
+   - Pergerakan sofa terkemas dari Gudang Barang Jadi ke truk di Shipping Dock.
+
+3) Titik Interaktif (Hotspot Praktikum):
+   - Setiap pintu gudang, pos pemeriksaan (QC), dan meja supervisor departemen
+     berfungsi sebagai titik klik (hotspot) yang menampilkan bukti transaksi
+     digital (PO, Receiving Report, Material Requisition, Kartu Stok) untuk
+     diperiksa dan diverifikasi oleh mahasiswa selama simulasi audit berlangsung.
+================================================================================
